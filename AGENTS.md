@@ -115,3 +115,49 @@ Tracked in `data/enriched_schemas/_status.json`:
 - R-VES simplified (EX pass → 0.8)
 - No user auth / multi-tenant
 - column_meaning.json gracefully skipped if missing
+
+## Changelog
+
+### V2 (2026-05-14) — Prompt 增强 + 双模型架构
+
+**新增**
+- `agent/db_preprocessor.py` — 数据库预处理器：值枚举(SQL) + LLM(governance)精简 schema + FK 推断 → `data/enriched_schemas/`
+- `agent/prompts/enriched.py` — 新策略：值样本 + FK 提示 + 精简列描述
+- `config.py` — 双 LLMConfig（AppConfig.governance + .generation），支持 thinking/reasoning_effort
+- `agent/llm_client.py` — `chat()` 返回 `(content, reasoning_content)` 元组，支持 `thinking={"type":"enabled"}`
+- `benchmark/runner.py` — `generate_report()` 一键 Markdown 报告（含思考链、时间统计、错题分类）
+- `agent/retry_handler.py` — 多路投票 `num_candidates=N`，enriched 策略注册
+- `pages/settings.py` — 双模型配置面板 + 数据治理状态 + 候选数滑块
+
+**改动**
+- `app.py` — `init_session_state()` 新增 14 个 settings 相关 key
+- `agent/retry_handler.py` — `generate_and_execute()` 新增 `raw_response`, `reasoning_content`, `gen_time_ms` 等字段
+- `benchmark/runner.py` — detail 新增 timing + raw_response 字段
+- `pages/benchmark.py` — 新增报告导出按钮
+- `README.md`, `AGENTS.md` — 重写
+
+**移除**
+- Few-shot 策略废弃（不可靠，打榜时不知数据库内容）
+- 旧的单 `LLMConfig` 模式（保留向后兼容，自动迁移）
+
+### V1 (2026-05-13) — 初始版本
+- Streamlit 3 页面（Chat / Benchmark / Settings）
+- 11 个 Bird SQL 数据库 + Schema 解析
+- 三种 Prompt 策略（zero-shot / few-shot / cot）
+- Text-to-SQL 核心引擎（LLM → SQL 提取 → 安全执行 → 单次重试）
+- Benchmark 评测（分层抽样 + EX/R-VES/Soft F1）
+
+### Session Tips
+
+```
+# 从零启动
+streamlit run app.py
+
+# 首次需要：Settings 配两套 LLM → 一键治理 → 选 enriched 策略
+
+# 常见坑
+- Settings 页面崩溃 → widget key= 后不能手动 st.session_state.X = X
+- deepseek thinking 参数格式: {"thinking": {"type": "enabled"}}, reasoning_effort: "high"/"max"
+- enriched 策略依赖治理状态，未治理的 DB fallback 到 zero_shot
+- python-dotenv 读取 .env 而非 os.environ，删 .env 文件测试空配置
+```
