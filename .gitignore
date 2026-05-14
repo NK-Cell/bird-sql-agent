@@ -1,0 +1,17 @@
+.env
+.env.bak
+__pycache__/
+*.pyc
+*.db
+*.db-journal
+node_modules/
+package-lock.json
+data/dev_databases/
+data/mini_dev_sqlite.json
+data/minidev.zip
+data/enriched_schemas/*.json
+!data/enriched_schemas/_status.json
+reports/
+.sisyphus/
+*.egg-info/
+dist/

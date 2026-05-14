@@ -1,0 +1,5 @@
+streamlit>=1.28
+datasets>=2.14
+httpx>=0.25
+pandas>=2.0
+python-dotenv>=1.0
